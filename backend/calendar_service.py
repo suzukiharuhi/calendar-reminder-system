@@ -1,4 +1,3 @@
-# backend/calendar_service.py
 import os
 import asyncio
 from datetime import datetime, timedelta, timezone
@@ -7,10 +6,14 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 from crypto import decrypt   # Day2で作った復号関数
+from datetime import datetime, timedelta, timezone
+
+"""Google Calendar API 用のユーティリティ関数"""
 
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
 
+JST = timezone(timedelta(hours=9)) # 日本時間のタイムゾーン
 
 def build_credentials(encrypted_refresh_token: str) -> Credentials:
     """DBの暗号化リフレッシュトークンから認証情報を復元。
@@ -23,6 +26,23 @@ def build_credentials(encrypted_refresh_token: str) -> Credentials:
         client_secret=os.getenv("GOOGLE_CLIENT_SECRET"),
         scopes=SCOPES,
     )
+
+def range_for_period(period: str) -> tuple[str, str]:
+    """period: 'today' | 'week' | 'month' → (time_min, time_max) をUTC ISO文字列で返す"""
+    now_jst = datetime.now(JST)
+    today_start = now_jst.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    if period == "today":
+        start, end = today_start, today_start + timedelta(days=1)
+    elif period == "month":
+        start = today_start.replace(day=1)
+        end = (start.replace(year=start.year + 1, month=1)
+               if start.month == 12
+               else start.replace(month=start.month + 1))
+    else:  # "week"（デフォルト）
+        start, end = today_start, today_start + timedelta(days=7)
+
+    return start.astimezone(timezone.utc).isoformat(), end.astimezone(timezone.utc).isoformat()
 
 
 def _service(creds: Credentials):

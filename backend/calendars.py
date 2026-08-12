@@ -1,4 +1,3 @@
-# backend/calendars.py
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -7,8 +6,7 @@ from database import get_db
 from models import User, Calendar
 from calendar_service import build_credentials, list_calendars
 from cache import events_cache
-# ↓ Day2で /me に使った現在ユーザー取得の依存関数をimport
-from auth import get_current_user   # ← 定義場所に合わせて調整
+from auth import get_current_user 
 
 router = APIRouter(prefix="/api/calendars", tags=["calendars"])
 
@@ -24,7 +22,7 @@ class ActiveCalendarsIn(BaseModel):
     calendar_ids: list[str]
 
 
-# ログイン中ユーザーがGoogleに持つカレンダー一覧を取得し、表示対象になっているものにフラグを立てて返す
+# Google上の全カレンダー一覧を取得し、DB上でis_active=Trueのものにフラグを立てて返す
 @router.get("", response_model=list[CalendarOut])
 async def get_calendars(user: User = Depends(get_current_user),
                         db: Session = Depends(get_db)):

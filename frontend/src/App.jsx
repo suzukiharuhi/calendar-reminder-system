@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import Setting from "./Settings";
+import Settings from "./Settings";
+import Dashboard from "./Dashboard";
 
 const API = "http://localhost:8000";
 
@@ -33,7 +34,7 @@ export default function App() {
             </button>
           </div>
 
-          {view === "settings" && <Settings />}     {/* ★設定画面の差し込み */}
+          {view === "settings" ? <Settings /> : <Dashboard />}   {/* ★変更 */}
         </>
       ) : (
         <div style={{ textAlign: "center" }}>

@@ -1,7 +1,8 @@
 # backend/events.py
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from calendar_service import range_for_period
 
 from database import get_db
 from models import User, Calendar
@@ -28,7 +29,8 @@ class EventOut(BaseModel):
 
 # 表示対象カレンダーの予定一覧を取得する（キャッシュがあればそれを返し、なければGoogle Calendar APIから取得する）
 @router.get("/events", response_model=list[EventOut])
-async def get_events(user: User = Depends(get_current_user),
+async def get_events(period: str = Query("week", pattern="^(today|week|month)$"),   # ★追加day5
+                     user: User = Depends(get_current_user),
                      db: Session = Depends(get_db)):
     active = db.query(Calendar).filter(
         Calendar.user_id == user.id, Calendar.is_active == True
@@ -37,7 +39,7 @@ async def get_events(user: User = Depends(get_current_user),
     if not calendar_ids:
         return []
 
-    cache_key = f"events:{user.id}:{','.join(sorted(calendar_ids))}"
+    cache_key = f"events:{user.id}:{period}:{','.join(sorted(calendar_ids))}"
     cached = events_cache.get(cache_key)
     if cached is not None:
         print("cache HIT")
@@ -45,7 +47,7 @@ async def get_events(user: User = Depends(get_current_user),
     else:
         print("cache MISS -> Google API")
         creds = build_credentials(user.refresh_token)
-        time_min, time_max = default_time_range()
+        time_min, time_max = range_for_period(period) 
         events = await fetch_all_events(creds, calendar_ids, time_min, time_max)
         events_cache.set(cache_key, events)   # ★判定前の状態で保存
 

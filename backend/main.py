@@ -13,7 +13,7 @@ import calendars, events
 import keywords
 
 
-Base.metadata.create_all(bind=engine)  # app.dbとusersテーブルを作成
+Base.metadata.create_all(bind=engine)  # DBエンジンを用いてテーブルを作成（存在しなければ）
 
 app = FastAPI()
 
@@ -27,9 +27,9 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
-app.include_router(calendars.router)
-app.include_router(events.router)
-app.include_router(keywords.router)
+app.include_router(calendars.router) # カレンダー関連のAPI
+app.include_router(events.router) # 予定関連のAPI
+app.include_router(keywords.router) # キーワード関連のAPI
 
 # サーバーが起動しているか確認するためのヘルスチェック用
 @app.get("/health")

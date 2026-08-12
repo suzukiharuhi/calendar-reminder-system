@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from models import User, Keyword
-from auth import get_current_user   # ← Day 3 と同じ import 元に調整
+from auth import get_current_user
 
 router = APIRouter(prefix="/api", tags=["keywords"])
 
