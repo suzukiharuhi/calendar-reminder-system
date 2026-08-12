@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import Setting from "./Settings";
 
 const API = "http://localhost:8000";
 
 export default function App() {
   const [me, setMe] = useState(null);
+  const [view, setView] = useState("home")
 
   useEffect(() => {
     fetch(`${API}/api/me`, { credentials: "include" })
@@ -19,12 +21,24 @@ export default function App() {
   if (me === null) return <p>読み込み中...</p>;
 
   return (
-    <div style={{ padding: 40, textAlign: "center" }}>
-      <h1>カレンダー統合リマインド</h1>
+    <div style={{ padding: 40 }}>                    {/* ★textAlignを外す */}
+      <h1 style={{ textAlign: "center" }}>カレンダー統合リマインド</h1>
+
       {me.authenticated ? (
-        <p>ログイン中: {me.email}</p>
+        <>
+          <div style={{ textAlign: "center" }}>
+            <p>ログイン中: {me.email}</p>
+            <button onClick={() => setView(view === "settings" ? "home" : "settings")}>
+              {view === "settings" ? "戻る" : "設定"}
+            </button>
+          </div>
+
+          {view === "settings" && <Settings />}     {/* ★設定画面の差し込み */}
+        </>
       ) : (
-        <button onClick={login}>Googleでログイン</button>
+        <div style={{ textAlign: "center" }}>
+          <button onClick={login}>Googleでログイン</button>
+        </div>
       )}
     </div>
   );

@@ -10,6 +10,8 @@ from database import Base, engine
 from auth import router as auth_router
 import models  # Calendar を create_all の対象に含めるため import しておく
 import calendars, events
+import keywords
+
 
 Base.metadata.create_all(bind=engine)  # app.dbとusersテーブルを作成
 
@@ -27,6 +29,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(calendars.router)
 app.include_router(events.router)
+app.include_router(keywords.router)
 
 # サーバーが起動しているか確認するためのヘルスチェック用
 @app.get("/health")
