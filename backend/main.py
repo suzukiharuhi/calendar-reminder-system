@@ -17,7 +17,13 @@ Base.metadata.create_all(bind=engine)  # DBエンジンを用いてテーブル�
 
 app = FastAPI()
 
-app.add_middleware(SessionMiddleware, secret_key=os.environ["SESSION_SECRET"])
+IS_PROD = os.environ.get("ENV") == "production"
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ["SESSION_SECRET"],
+    same_site="none" if IS_PROD else "lax",
+    https_only=IS_PROD,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[os.environ["FRONTEND_URL"]],
