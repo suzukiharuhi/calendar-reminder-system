@@ -58,7 +58,7 @@ calendar-reminder-system/
         └── Settings.jsx
 ```
 
-## セットアップ手順
+## セットアップ手順（ローカル）
 
 ### 前提
 
