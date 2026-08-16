@@ -5,7 +5,7 @@
 - フロントエンド（本番）: https://calendar-reminder-system.vercel.app
 - バックエンドAPI（本番）: https://calendar-reminder-backend.onrender.com
 
-<!-- ここにダッシュボード画面のスクリーンショットを貼る -->
+<img width="3181" height="1452" alt="Image" src="https://github.com/user-attachments/assets/dacded3b-4071-4632-a140-636a6a9d3c42" />
 
 ## 概要
 
